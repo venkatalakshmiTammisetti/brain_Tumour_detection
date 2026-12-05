@@ -1,0 +1,10 @@
+__pycache__/
+venv/
+.venv/
+dataset/
+*.zip
+*.h5
+kaggle*.json
+.env
+*.pdf
+.ipynb_checkpoints/

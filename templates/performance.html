@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section style="max-width:1450px;margin:auto">
+  <h1 style="font-size:48px">Model Performance Dashboard</h1>
+  <p style="margin-top:20px">Evaluation results of the trained Brain Tumor Detection model<br>Test Samples: {{ m.samples }}</p>
+  <div class="grid">
+    {% for name, value in m.summary.items() %}
+    <div class="card"><p>{{ name }}</p><div class="num" style="margin-top:20px">{{ value }}%</div></div>
+    {% endfor %}
+  </div>
+  <div class="card left" style="margin-top:50px;overflow-x:auto">
+    <h3>Confusion Matrix</h3>
+    <table>
+      <tr><th>Actual / Predicted</th><th>Healthy</th><th>Tumor</th></tr>
+      {% for row in m.matrix %}<tr><th>{{ ["Healthy","Tumor"][loop.index0] }}</th>{% for v in row %}<td class="num">{{ v }}</td>{% endfor %}</tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card left" style="margin-top:40px;overflow-x:auto">
+    <h3>Classification Report</h3>
+    <table>
+      <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+      {% for r in m.report %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card left" style="margin-top:40px"><h3>Training and Validation Accuracy</h3><canvas id="acc" height="100"></canvas></div>
+  <div class="card left" style="margin-top:40px"><h3>Training and Validation Loss</h3><canvas id="loss" height="100"></canvas></div>
+  <a class="btn" href="./" style="margin-top:50px">← Back to Home</a>
+</section>
+<style>table{width:100%;border-collapse:collapse;text-align:center;margin-top:20px}th,td{border:1px solid #dde5ef;padding:20px}th{background:#eaf4fd;color:#143a61}.card:hover{transform:none}</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const h = {{ m.history | tojson }};
+function draw(id, a, b, name) {
+  new Chart(document.getElementById(id), {type: "line", data: {
+    labels: h[a].map((_, i) => i + 1),
+    datasets: [{label: "Training " + name, data: h[a], borderColor: "#36a2eb", tension: .3},
+               {label: "Validation " + name, data: h[b], borderColor: "#ff6384", tension: .3}]}});
+}
+draw("acc", "accuracy", "val_accuracy", "Accuracy");
+draw("loss", "loss", "val_loss", "Loss");
+</script>
+{% endblock %}
