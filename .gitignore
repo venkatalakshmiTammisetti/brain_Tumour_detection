@@ -8,3 +8,5 @@ kaggle*.json
 .env
 *.pdf
 .ipynb_checkpoints/
+
+.claude/
